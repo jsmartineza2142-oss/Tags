@@ -1,98 +1,310 @@
+```html
 <!doctype html>
 <html lang="es">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Generador de tags</title>
+	<title>Generador de tags graffiti</title>
+
+	<!-- Opción A: Google Fonts (Bangers + Rubik Mono One) -->
+	<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rubik+Mono+One&display=swap" rel="stylesheet">
+
 	<style>
-		body { font-family: system-ui, sans-serif; margin: 2rem; }
-		.card { border: 1px solid #ddd; padding: 1rem; border-radius: 8px; max-width: 520px }
-		.tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem }
-		.tag { background: #f2f4f7; border: 1px solid #e5e7eb; padding: .4rem .6rem; border-radius: 999px; font-size: .95rem }
-		button { padding: .6rem 1rem; border-radius: 8px; border: 1px solid #111; background: #111; color: #fff; cursor: pointer }
-		label { display:block; margin:.5rem 0 .25rem }
-		input { width: 100%; padding:.55rem .7rem; border:1px solid #d0d5dd; border-radius:8px }
-		.small { color:#667085; font-size:.9rem }
+		/* Opción B (fuente propia): reemplaza este bloque por @font-face y cambia --font-graffiti */
+		:root{
+			--font-graffiti: "Bangers", system-ui, sans-serif;
+			--bg: #0f172a;        /* fondo por defecto */
+			--fg: #ff3d3d;        /* color texto */
+			--stroke: #111111;    /* contorno */
+			--spray: #ffd166;     /* spray/shadow */
+			--chip-bg: rgba(255,255,255,0.06);
+			--chip-br: rgba(255,255,255,0.18);
+		}
+
+		html,body{
+			height:100%;
+			margin:0;
+			background: var(--bg);
+			color:#e2e8f0;
+			font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+		}
+		.wrap{ max-width: 880px; margin: 2rem auto; padding: 0 1rem; }
+		.card{ border:1px solid #344155; background: rgba(255,255,255,0.03); border-radius: 16px; padding: 1rem; }
+
+		h1{
+			font-family: var(--font-graffiti);
+			font-size: clamp(36px, 6vw, 64px);
+			line-height: .95;
+			letter-spacing: .5px;
+			margin: .25rem 0 1rem;
+			color: var(--fg);
+
+			/* contorno “stencil” */
+			-webkit-text-stroke: 2px var(--stroke);
+
+			/* spray con sombras múltiples */
+			text-shadow:
+			  0 2px 0 var(--stroke),
+			  2px 0 0 var(--stroke),
+			  -2px 0 0 var(--stroke),
+			  0 -2px 0 var(--stroke),
+			  0 8px 22px rgba(0,0,0,.6),
+			  0 0 14px var(--spray),
+			  0 0 28px var(--spray);
+			transform: skew(-2deg, 0deg) rotate(-0.5deg);
+		}
+
+		label{ display:block; margin:.5rem 0 .25rem; font-weight:600; }
+		input[type="text"], input[type="number"], input[type="color"]{
+			width: 100%; max-width: 320px;
+			padding:.55rem .7rem; border:1px solid #2b3749; border-radius:10px;
+			background:#0b1220; color:#e2e8f0;
+		}
+		.row{ display:flex; flex-wrap: wrap; gap:1rem; align-items: end; }
+		.controls{ display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:1rem; margin: 1rem 0; }
+
+		button{
+			padding:.7rem 1.1rem; border-radius:10px; border:1px solid #93c5fd40;
+			background: linear-gradient(180deg, #1d4ed8, #1e40af); color:#fff; cursor:pointer; font-weight:700;
+		}
+
+		.tags{
+			display:flex; flex-wrap:wrap; gap:.75rem; margin-top:1rem;
+		}
+		.tag{
+			position:relative;
+			display:inline-block;
+			padding:.4rem .8rem;
+			border-radius: 14px;
+			background: var(--chip-bg);
+			border: 1px solid var(--chip-br);
+
+			font-family: var(--font-graffiti);
+			font-size: clamp(18px, 3.3vw, 28px);
+			color: var(--fg);
+			-webkit-text-stroke: 1.6px var(--stroke);
+			letter-spacing: .6px;
+
+			text-shadow:
+			  0 1px 0 var(--stroke),
+			  0 0 10px var(--spray),
+			  0 0 20px var(--spray);
+
+			/* gradiente “relleno” opcional dentro del texto */
+			background-image:
+			  radial-gradient(120% 120% at 20% 0%, rgba(255,255,255,.06), transparent 60%);
+		}
+
+		/* Mini preview de paleta */
+		.palette{
+			display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; margin-top:.5rem;
+		}
+		.box{ width:18px; height:18px; border-radius:4px; border:1px solid #00000033; }
+		small{ color:#94a3b8; }
 	</style>
 </head>
 <body>
-	<div class="card">
-		<h1>Generador de tags aleatorios</h1>
-		<p class="small">Escribe un nombre y genera un set de etiquetas aleatorias. Puedes compartir esta página con un QR.</p>
-
-		<label for="name">Nombre</label>
-		<input id="name" type="text" placeholder="Ej: Andrea" />
-
-		<div style="margin:.75rem 0 1rem">
-			<label for="count">Cantidad de tags</label>
-			<input id="count" type="number" min="1" max="12" value="5" />
+	<div class="wrap">
+		<div class="row" style="justify-content:space-between; align-items:flex-start">
+			<div>
+				<h1>Graffiti Tag Generator</h1>
+				<small>Personaliza la fuente y colores. Comparte con QR incluyendo parámetros en la URL.</small>
+			</div>
+			<div class="card" style="min-width:260px">
+				<label for="bg">Fondo</label>
+				<input id="bg" type="color" value="#0f172a">
+				<label for="fg">Texto</label>
+				<input id="fg" type="color" value="#ff3d3d">
+				<label for="stroke">Contorno</label>
+				<input id="stroke" type="color" value="#111111">
+				<label for="spray">Spray</label>
+				<input id="spray" type="color" value="#ffd166">
+				<div class="palette">
+					<div class="box" id="b1"></div>
+					<div class="box" id="b2"></div>
+					<div class="box" id="b3"></div>
+					<div class="box" id="b4"></div>
+				</div>
+				<button id="random">Paleta vibrante aleatoria</button>
+			</div>
 		</div>
 
-		<button id="gen">Generar tags</button>
-
-		<div class="tags" id="tags"></div>
+		<div class="card" style="margin-top:1rem">
+			<div class="controls">
+				<div>
+					<label for="name">Nombre</label>
+					<input id="name" type="text" placeholder="Ej: Andrea">
+				</div>
+				<div>
+					<label for="count">Cantidad de tags</label>
+					<input id="count" type="number" min="1" max="12" value="5">
+				</div>
+				<div>
+					<label>Fuente</label>
+					<select id="fontSel">
+						<option value="Bangers">Bangers (Google)</option>
+						<option value="Rubik Mono One">Rubik Mono One (Google)</option>
+						<option value="MiGraffiti">MiGraffiti (subida)</option>
+					</select>
+					<small>Para MiGraffiti, sube la fuente y define @font-face.</small>
+				</div>
+				<div style="align-self:end">
+					<button id="gen">Generar tags</button>
+				</div>
+			</div>
+			<div class="tags" id="tags"></div>
+		</div>
 	</div>
 
 	<script>
+		// Lista base (puedes hacerla más “graffiti-style”)
 		const BASE_TAGS = [
-			"creativo","pro","rápido","team","focus","beta","nova","plus","x",
-			"core","spark","zen","loop","shift","prime","go","max","lite","neo","lab"
+			"crew","wild","alpha","bomb","tag","flux","spray","drip","nova",
+			"vandal","raw","kick","loop","ghost","prime","max","lite","neo","lab","rush"
 		];
 
+		// PRNG determinista por nombre
 		function seededRandom(seed) {
 			let h = 2166136261 >>> 0;
-			for (let i = 0; i < seed.length; i++) {
-				h ^= seed.charCodeAt(i);
-				h = Math.imul(h, 16777619);
-			}
-			return () => {
-				h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
-				return ((h >>> 0) % 1e9) / 1e9;
-			};
+			for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+			return () => { h^=h<<13; h^=h>>>17; h^=h<<5; return ((h>>>0)%1e9)/1e9; };
 		}
-
-		function uniqueRandomTags(name, n) {
-			const rand = seededRandom(name.trim().toLowerCase());
-			const pool = [...BASE_TAGS];
+		function shuffleDet(pool, rand){
 			for (let i = pool.length - 1; i > 0; i--) {
 				const j = Math.floor(rand() * (i + 1));
 				[pool[i], pool[j]] = [pool[j], pool[i]];
 			}
+			return pool;
+		}
+		function uniqueRandomTags(name, n) {
+			const rand = seededRandom(name.trim().toLowerCase());
+			const pool = shuffleDet([...BASE_TAGS], rand);
 			return pool.slice(0, Math.max(1, Math.min(n, pool.length)));
 		}
 
+		// UI
+		const elTags = document.getElementById("tags");
+		const elName = document.getElementById("name");
+		const elCount = document.getElementById("count");
+		const elFont = document.getElementById("fontSel");
+		const elBG = document.getElementById("bg");
+		const elFG = document.getElementById("fg");
+		const elStroke = document.getElementById("stroke");
+		const elSpray = document.getElementById("spray");
+		const boxes = [document.getElementById("b1"),document.getElementById("b2"),document.getElementById("b3"),document.getElementById("b4")];
+
+		function applyTheme(){
+			[document.documentElement.style](http://document.documentElement.style).setProperty("--bg", elBG.value);
+			[document.documentElement.style](http://document.documentElement.style).setProperty("--fg", elFG.value);
+			[document.documentElement.style](http://document.documentElement.style).setProperty("--stroke", elStroke.value);
+			[document.documentElement.style](http://document.documentElement.style).setProperty("--spray", elSpray.value);
+			[document.documentElement.style](http://document.documentElement.style).setProperty("--font-graffiti", `"${elFont.value}", system-ui, sans-serif`);
+		}
+
 		function render(tags) {
-			const el = document.getElementById("tags");
-			el.innerHTML = "";
+			elTags.innerHTML = "";
 			tags.forEach(t => {
 				const s = document.createElement("span");
 				s.className = "tag";
 				s.textContent = t;
-				el.appendChild(s);
+				elTags.appendChild(s);
 			});
 		}
 
-		// Permite prellenar con ?name=Andrea&count=7
-		const params = new URLSearchParams(location.search);
-		if (params.get("name")) document.getElementById("name").value = params.get("name");
-		if (params.get("count")) document.getElementById("count").value = params.get("count");
-
 		function generate() {
-			const name = document.getElementById("name").value.trim();
-			const count = parseInt(document.getElementById("count").value, 10) || 5;
-			if (!name) { render([]); return; }
+			applyTheme();
+			const name = elName.value.trim();
+			const count = parseInt(elCount.value, 10) || 5;
+			if (!name) { render([]); syncURL(); return; }
 			const tags = uniqueRandomTags(name, count);
 			render(tags);
-			// Actualiza la URL para poder compartir el mismo estado
+			syncURL();
+		}
+
+		function syncURL(){
 			const u = new URL(location.href);
-			u.searchParams.set("name", name);
-			u.searchParams.set("count", count);
+			u.searchParams.set("name", elName.value.trim());
+			u.searchParams.set("count", elCount.value);
+			u.searchParams.set("font", elFont.value);
+			u.searchParams.set("bg", elBG.value);
+			u.searchParams.set("fg", elFG.value);
+			u.searchParams.set("stroke", elStroke.value);
+			u.searchParams.set("spray", elSpray.value);
 			history.replaceState({}, "", u);
 		}
 
+		// Paletas vibrantes aleatorias (HSL)
+		function randPal(){
+			const h = Math.floor(Math.random()*360);
+			const fg = `hsl(${(h+10)%360} 95% 55%)`;
+			const spray = `hsl(${(h+40)%360} 95% 60%)`;
+			const stroke = `hsl(${(h+350)%360} 20% 10%)`;
+			const bg = `hsl(${(h+320)%360} 45% 12%)`;
+			elFG.value = toHex(fg);
+			elSpray.value = toHex(spray);
+			elStroke.value = toHex(stroke);
+			elBG.value = toHex(bg);
+			applyTheme();
+			previewBoxes();
+			syncURL();
+		}
+
+		// Convertir HSL string a HEX usando canvas (truco sin dependencias)
+		function toHex(cssColor){
+			const c = document.createElement("canvas");
+			c.width = c.height = 1;
+			const ctx = c.getContext("2d");
+			ctx.fillStyle = cssColor;
+			ctx.fillRect(0,0,1,1);
+			const [r,g,b] = ctx.getImageData(0,0,1,1).data;
+			return "#" + [r,g,b].map(v=>v.toString(16).padStart(2,"0")).join("");
+		}
+
+		function previewBoxes(){
+			[elBG, elFG, elStroke, elSpray].forEach((inp,i)=> boxes[i].style.background = inp.value);
+		}
+
+		// Eventos
 		document.getElementById("gen").addEventListener("click", generate);
-		// Si viene con parámetros, genera automáticamente
-		if (document.getElementById("name").value) generate();
+		document.getElementById("random").addEventListener("click", ()=>{ randPal(); generate(); });
+
+		[elBG, elFG, elStroke, elSpray, elFont].forEach(inp=>{
+			inp.addEventListener("input", ()=>{ applyTheme(); previewBoxes(); syncURL(); });
+			inp.addEventListener("change", ()=>{ generate(); });
+		});
+		elCount.addEventListener("change", generate);
+		elName.addEventListener("input", generate);
+
+		// Leer parámetros de URL
+		const params = new URLSearchParams([location.search](http://location.search));
+		if (params.get("name")) elName.value = params.get("name");
+		if (params.get("count")) elCount.value = params.get("count");
+		if (params.get("font")) elFont.value = params.get("font");
+		if (params.get("bg")) elBG.value = params.get("bg");
+		if (params.get("fg")) elFG.value = params.get("fg");
+		if (params.get("stroke")) elStroke.value = params.get("stroke");
+		if (params.get("spray")) elSpray.value = params.get("spray");
+
+		applyTheme();
+		previewBoxes();
+		if (elName.value) generate();
 	</script>
 </body>
 </html>
+```
+
+### 5) Cómo “subir” tu fuente al repo
+
+- Crea carpeta fonts en tu repositorio.
+- Sube MiGraffiti.woff2 y/o .woff.
+- En el <style> reemplaza Google Fonts por:
+    
+    ```css
+    @font-face {
+      font-family: "MiGraffiti";
+      src: url("./fonts/MiGraffiti.woff2") format("woff2"),
+           url("./fonts/MiGraffiti.woff") format("woff");
+      font-display: swap;
+    }
+    :root{ --font-graffiti: "MiGraffiti", system-ui, sans-serif; }
+    ```
