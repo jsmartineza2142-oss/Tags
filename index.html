@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Generador de tags</title>
+	<style>
+		body { font-family: system-ui, sans-serif; margin: 2rem; }
+		.card { border: 1px solid #ddd; padding: 1rem; border-radius: 8px; max-width: 520px }
+		.tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem }
+		.tag { background: #f2f4f7; border: 1px solid #e5e7eb; padding: .4rem .6rem; border-radius: 999px; font-size: .95rem }
+		button { padding: .6rem 1rem; border-radius: 8px; border: 1px solid #111; background: #111; color: #fff; cursor: pointer }
+		label { display:block; margin:.5rem 0 .25rem }
+		input { width: 100%; padding:.55rem .7rem; border:1px solid #d0d5dd; border-radius:8px }
+		.small { color:#667085; font-size:.9rem }
+	</style>
+</head>
+<body>
+	<div class="card">
+		<h1>Generador de tags aleatorios</h1>
+		<p class="small">Escribe un nombre y genera un set de etiquetas aleatorias. Puedes compartir esta página con un QR.</p>
+
+		<label for="name">Nombre</label>
+		<input id="name" type="text" placeholder="Ej: Andrea" />
+
+		<div style="margin:.75rem 0 1rem">
+			<label for="count">Cantidad de tags</label>
+			<input id="count" type="number" min="1" max="12" value="5" />
+		</div>
+
+		<button id="gen">Generar tags</button>
+
+		<div class="tags" id="tags"></div>
+	</div>
+
+	<script>
+		const BASE_TAGS = [
+			"creativo","pro","rápido","team","focus","beta","nova","plus","x",
+			"core","spark","zen","loop","shift","prime","go","max","lite","neo","lab"
+		];
+
+		function seededRandom(seed) {
+			let h = 2166136261 >>> 0;
+			for (let i = 0; i < seed.length; i++) {
+				h ^= seed.charCodeAt(i);
+				h = Math.imul(h, 16777619);
+			}
+			return () => {
+				h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+				return ((h >>> 0) % 1e9) / 1e9;
+			};
+		}
+
+		function uniqueRandomTags(name, n) {
+			const rand = seededRandom(name.trim().toLowerCase());
+			const pool = [...BASE_TAGS];
+			for (let i = pool.length - 1; i > 0; i--) {
+				const j = Math.floor(rand() * (i + 1));
+				[pool[i], pool[j]] = [pool[j], pool[i]];
+			}
+			return pool.slice(0, Math.max(1, Math.min(n, pool.length)));
+		}
+
+		function render(tags) {
+			const el = document.getElementById("tags");
+			el.innerHTML = "";
+			tags.forEach(t => {
+				const s = document.createElement("span");
+				s.className = "tag";
+				s.textContent = t;
+				el.appendChild(s);
+			});
+		}
+
+		// Permite prellenar con ?name=Andrea&count=7
+		const params = new URLSearchParams(location.search);
+		if (params.get("name")) document.getElementById("name").value = params.get("name");
+		if (params.get("count")) document.getElementById("count").value = params.get("count");
+
+		function generate() {
+			const name = document.getElementById("name").value.trim();
+			const count = parseInt(document.getElementById("count").value, 10) || 5;
+			if (!name) { render([]); return; }
+			const tags = uniqueRandomTags(name, count);
+			render(tags);
+			// Actualiza la URL para poder compartir el mismo estado
+			const u = new URL(location.href);
+			u.searchParams.set("name", name);
+			u.searchParams.set("count", count);
+			history.replaceState({}, "", u);
+		}
+
+		document.getElementById("gen").addEventListener("click", generate);
+		// Si viene con parámetros, genera automáticamente
+		if (document.getElementById("name").value) generate();
+	</script>
+</body>
+</html>
